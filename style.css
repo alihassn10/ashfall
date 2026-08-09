@@ -1,0 +1,475 @@
+:root {
+  --bg: #101116;
+  --panel: #191b22;
+  --panel-2: #21242d;
+  --line: #2c303b;
+  --text: #e7e9ef;
+  --muted: #9aa1b1;
+  --accent: #78f0be;
+  --accent-dim: rgba(120, 240, 190, 0.14);
+  --ember: #e2581e;
+  --radius: 12px;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* Dragging the brush across the canvas otherwise selects the surrounding
+     chrome and leaves half the page highlighted. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.colophon {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ---------------- masthead ---------------- */
+
+.masthead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 52ch;
+  line-height: 1.5;
+}
+
+.stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 74px;
+  text-align: center;
+}
+
+.stat span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.stat label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* ---------------- level chips ---------------- */
+
+.levels {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chip:hover {
+  color: var(--text);
+  border-color: #3c414f;
+}
+
+.chip.is-active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip.is-done::after {
+  content: " ✓";
+  color: var(--accent);
+}
+
+/* ---------------- objective ---------------- */
+
+.objective {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.objective-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.objective-head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.progress {
+  min-width: 220px;
+  flex: 0 1 260px;
+}
+
+/* Collapse rather than just hide, so levels without a goal don't leave a
+   dead gap in the objective panel — very visible once it stacks on mobile. */
+.progress.is-hidden {
+  display: none;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 5px;
+}
+
+.progress-label #progress-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.progress-track {
+  height: 7px;
+  background: var(--panel-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ember), var(--accent));
+  border-radius: 999px;
+  transition: width 0.2s ease-out;
+}
+
+/* ---------------- stage ---------------- */
+
+.stage {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #17181d;
+  line-height: 0;
+}
+
+#canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 400 / 250;
+  height: auto;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 17, 22, 0.82);
+  backdrop-filter: blur(3px);
+  line-height: 1.5;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  text-align: center;
+  max-width: 340px;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* ---------------- controls ---------------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.palette {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 12px 7px 9px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+}
+
+.swatch:hover:not(:disabled) {
+  border-color: #454b5b;
+}
+
+.swatch.is-active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.swatch:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.swatch .dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.swatch .count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+
+.slider input {
+  width: 92px;
+  accent-color: var(--accent);
+}
+
+.slider output {
+  font-family: var(--mono);
+  color: var(--text);
+  width: 2ch;
+  text-align: right;
+}
+
+.btn {
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btn:hover {
+  border-color: #454b5b;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d1a15;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #8ff5cc;
+  border-color: #8ff5cc;
+}
+
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------------- colophon ---------------- */
+
+.colophon {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.colophon p {
+  margin: 0 0 4px;
+}
+
+.colophon a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.colophon a:hover {
+  text-decoration: underline;
+}
+
+.colophon-tech {
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+/* ---------------- small screens ---------------- */
+
+@media (max-width: 680px) {
+  .app {
+    padding: 18px 12px 32px;
+    gap: 12px;
+  }
+
+  .brand h1 {
+    font-size: 24px;
+  }
+
+  .tagline {
+    font-size: 13px;
+  }
+
+  .stats {
+    width: 100%;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .objective {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .progress {
+    flex: 1 1 auto;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tools {
+    justify-content: space-between;
+  }
+
+  .swatch {
+    padding: 6px 10px 6px 8px;
+    font-size: 12px;
+  }
+}

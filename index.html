@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#101116" />
+    <meta
+      name="description"
+      content="Ashfall — a falling-sand physics puzzle built from scratch in vanilla JavaScript and HTML5 Canvas. No engine, no libraries."
+    />
+    <title>Ashfall — a falling-sand physics puzzle</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2317181d'/><circle cx='11' cy='13' r='4' fill='%23d6b06a'/><circle cx='21' cy='19' r='5' fill='%23e2581e'/></svg>"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <header class="masthead">
+        <div class="brand">
+          <h1>ASHFALL</h1>
+          <p class="tagline">
+            A falling-sand physics puzzle — written from scratch in vanilla
+            JavaScript on the HTML5 Canvas. No engine, no libraries.
+          </p>
+        </div>
+        <div class="stats" id="stats" aria-live="off">
+          <div class="stat"><span id="stat-fps">60</span><label>fps</label></div>
+          <div class="stat"><span id="stat-cells">0</span><label>active cells</label></div>
+          <div class="stat"><span id="stat-chunks">0</span><label>awake chunks</label></div>
+        </div>
+      </header>
+
+      <nav class="levels" id="levels" aria-label="Levels"></nav>
+
+      <section class="objective" id="objective">
+        <div class="objective-head">
+          <h2 id="level-name">First Pour</h2>
+          <p id="level-brief">Pour sand through the funnel and fill the basin.</p>
+        </div>
+        <div class="progress" id="progress-wrap">
+          <div class="progress-label">
+            <span id="progress-label">Filled</span>
+            <span id="progress-value">0 / 0</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+      </section>
+
+      <div class="stage">
+        <canvas id="canvas" width="400" height="250" aria-label="Simulation"></canvas>
+        <div class="overlay hidden" id="overlay">
+          <div class="card">
+            <h3 id="overlay-title">Level complete</h3>
+            <p id="overlay-body">Nice. The basin is full.</p>
+            <div class="card-actions">
+              <button class="btn btn-ghost" id="btn-replay">Replay</button>
+              <button class="btn btn-primary" id="btn-next">Next level</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="controls">
+        <div class="palette" id="palette" role="group" aria-label="Materials"></div>
+
+        <div class="tools">
+          <label class="slider">
+            <span>Brush</span>
+            <input type="range" id="brush" min="1" max="18" value="6" />
+            <output id="brush-value">6</output>
+          </label>
+          <button class="btn btn-ghost" id="btn-pause" aria-pressed="false">Pause</button>
+          <button class="btn btn-ghost" id="btn-reset">Reset level</button>
+        </div>
+      </section>
+
+      <p class="hint" id="hint">Drag on the canvas to pour.</p>
+
+      <footer class="colophon">
+        <p>
+          Built by <a href="https://ali-hassan-delta.vercel.app/">Ali Hassan</a>
+          &middot; <a href="https://github.com/alihassn10/ashfall">Source on GitHub</a>
+        </p>
+        <p class="colophon-tech">
+          Uint8Array cell grid &middot; chunked dirty-rect simulation &middot;
+          direct ImageData pixel writes &middot; fixed-timestep loop
+        </p>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
